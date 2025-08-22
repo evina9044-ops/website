@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>hayatımızın ilk günü kuzucum</title>
+<meta name="description" content="Ay dönümümüz için mini site" />
+<style>
+:root{--bg:#fff7fb;--ink:#2b2b2b;--accent:#ff6b9a;--muted:#8a8a8a;--card:#ffffff;--shadow:0 10px 30px rgba(0,0,0,.08);}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,'Helvetica Neue',Arial;}a{color:inherit}.wrap{max-width:960px;margin:0 auto;padding:24px}header{background:linear-gradient(135deg,#ffe3ec,#fff);border-radius:24px;padding:40px 28px;box-shadow:var(--shadow);position:relative;overflow:hidden}header h1{margin:0 0 10px;font-size:clamp(30px,5vw,54px)}header p{margin:0;color:var(--muted);font-size:18px}.cta{margin-top:24px;display:inline-block;border:0;background:var(--accent);color:white;padding:14px 20px;border-radius:14px;font-weight:700;cursor:pointer;transition:transform .08s ease}.cta:active{transform:translateY(1px)}.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:22px}.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px}.gallery img{width:100%;border-radius:14px;display:block}.muted{color:var(--muted)}.countdown{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}footer{margin:40px 0 10px;text-align:center;color:var(--muted);font-size:14px}.heart{position:fixed;bottom:-20px;font-size:20px;animation:floatUp linear forwards;opacity:.9;z-index:9999;pointer-events:none}@keyframes floatUp{to{transform:translateY(-110vh);opacity:0}}.reveal{display:none}.reveal.show{display:block}.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid #eee;box-shadow:var(--shadow);font-size:14px}.timeline{list-style:none;padding:0;margin:0;display:grid;gap:12px}.timeline li{padding:12px 14px;border-radius:14px;background:#fff;box-shadow:var(--shadow);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="chip"><span aria-hidden="true">💖</span> Ay Dönümümüz</div>
+<h1 id="baslik">Hayatıma küçük bir sürpriz</h1>
+<p id="alt">Bugünü seninle kutlamak için minicik bir sürpriz hazırladım.</p>
+<button class="cta" id="kutlaBtn">Tıkla ve hatıraları aç</button>
+<div style="position:absolute; right:20px; bottom:10px" class="muted">⌁ <span id="tarihYazi"></span></div>
+</header>
+
+<section class="grid">
+<div class="card">
+<h3>Geri Sayım</h3>
+<p class="muted">Bir sonraki özel günümüze kalan:</p>
+<div class="countdown" id="sayac">—</div>
+</div>
+
+<div class="card">
+<h3>Şarkımız</h3>
+<p class="muted">Oynat tuşuna bas, birlikte dinleyelim.</p>
+<audio id="muzik" controls preload="none">
+<source src="assets/sarkimiz.mp3" type="audio/mpeg">
+Tarayıcınız ses etiketini desteklemiyor.
+</audio>
+</div>
+
+<div class="card">
+<h3>Mesaj</h3>
+<p id="mesajKutu">seni çoooooookk seviyorummm güzel bebeğimm. ✨</p>
+</div>
+</section>
+
+<section class="card reveal" id="anilar">
+<h3>Bizden Anlar</h3>
+<div class="grid gallery">
+<img src="assets/foto1.png" alt="foto 1">
+<img src="assets/foto2.png" alt="foto 2">
+<img src="assets/foto3.png" alt="foto 3">
+</div>
+</section>
+
+<footer>Bu minicik site sadece ikimiz için yapıldı. ♡</footer>
+</div>
+
+<script>
+(function(){
+const params = new URLSearchParams(location.search);
+const ad = params.get('ad');
+const tarihStr = params.get('tarih');
+const mesaj = params.get('mesaj');
+
+if(ad){ document.getElementById('baslik').textContent = ad + " & Ben"; document.title = ad + " & Ben — Ay Dönümümüz"; }
+if(mesaj){ document.getElementById('mesajKutu').textContent = mesaj; }
+
+const tarihYazi = document.getElementById('tarihYazi');
+if(tarihStr){ 
+    const d = new Date(tarihStr + "T00:00:00"); 
+    if(!isNaN(d)) tarihYazi.textContent = d.toLocaleDateString('tr-TR'); 
+}
+
+const sayac = document.getElementById('sayac');
+
+function tick(deadline){
+    const now = new Date();
+    const diff = deadline - now;
+    if(diff <= 0){ sayac.textContent = "Bugün! 🎉"; return; }
+    const ds = Math.floor(diff/1000);
+    const g = Math.floor(ds/86400);
+    const sGeri = ds - g*86400;
+    const s = sGeri % 60;
+    const d = Math.floor(sGeri/60);
+    const sa = Math.floor(d/60);
+    const dk = d % 60;
+    sayac.textContent = g + " gün " + String(sa).padStart(2,'0') + ":" + String(dk).padStart(2,'0') + ":" + String(s).padStart(2,'0');
+}
+
+// 🌟 Her ayın 27’sine göre hedef tarihi
+const now = new Date();
+let hedef = new Date(now.getFullYear(), now.getMonth(), 27, 0, 0, 0);
+if(now.getDate() > 27){ hedef.setMonth(hedef.getMonth() + 1); }
+
+tick(hedef);
+setInterval(()=>tick(hedef), 1000);
+
+const btn = document.getElementById('kutlaBtn');
+const revealSections = document.querySelectorAll('.reveal');
+
+btn.addEventListener('click', ()=>{
+    revealSections.forEach(el=> el.classList.add('show'));
+    kalpler(18);
+});
+
+function kalpler(n){
+    for(let i=0;i<n;i++){
+        const h = document.createElement('div');
+        h.className='heart';
+        h.textContent = (Math.random()>.5)? '💗':'💖';
+        h.style.left = Math.random()*100+'vw';
+        h.style.animationDuration = (4 + Math.random()*3) + 's';
+        h.style.fontSize = (16 + Math.random()*24) + 'px';
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),7000);
+    }
+}
+})();
+</script>
+</body>
+</html>
